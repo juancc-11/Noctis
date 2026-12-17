@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OryxSys — Estudio de Animación de Carga en Barra</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes Inter y JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Iconos Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            oryx: {
+              midnight: '#1F1B71',
+              daisy: '#4E30A1',
+              mystic: '#5946B2',
+              chalky: '#ECD595',
+              goldenrod: '#B8870B',
+              buttered: '#A5730C',
+              ivory: '#FAF8F5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --speed-mult: 1;
+    }
+
+    body {
+      background-color: #1F1B71;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(78, 48, 161, 0.85) 0%, transparent 48%),
+        radial-gradient(circle at 85% 80%, rgba(89, 70, 178, 0.6) 0%, transparent 52%),
+        radial-gradient(circle at 50% 45%, rgba(184, 135, 11, 0.14) 0%, transparent 60%);
+      color: #FAF8F5;
+      overflow-x: hidden;
+    }
+
+    /* ===================================================================== */
+    /* ESTILO 1: LUMINOUS GLASSMORPHISM                                      */
+    /* ===================================================================== */
+    .mode-glass .studio-panel {
+      background: linear-gradient(
+        145deg,
+        rgba(31, 27, 113, 0.56) 0%,
+        rgba(78, 48, 161, 0.34) 100%
+      );
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(89, 70, 178, 0.65);
+      box-shadow:
+        inset 0 1px 0 rgba(236, 213, 149, 0.32),
+        inset 0 0 24px rgba(236, 213, 149, 0.1),
+        0 24px 60px -15px rgba(15, 12, 54, 0.85);
+      border-radius: 28px;
+    }
+
+    .mode-glass .bar-track {
+      background: rgba(31, 27, 113, 0.78);
+      border: 1px solid rgba(236, 213, 149, 0.35);
+      box-shadow:
+        inset 0 2px 10px rgba(15, 12, 54, 0.85),
+        0 0 24px rgba(89, 70, 178, 0.35);
+    }
+
+    .mode-glass .bar-fill {
+      background: linear-gradient(90deg, #A5730C 0%, #B8870B 48%, #ECD595 100%);
+      box-shadow:
+        0 0 22px rgba(236, 213, 149, 0.55),
+        inset 0 1px 0 rgba(250, 248, 245, 0.75);
+    }
+
+    /* ===================================================================== */
+    /* ESTILO 2: CLAYMORPHISM 3D TÁCTIL                                      */
+    /* ===================================================================== */
+    .mode-clay .studio-panel {
+      background: linear-gradient(150deg, #563FB3 0%, #4E30A1 65%, #42268E 100%);
+      border: 1px solid rgba(236, 213, 149, 0.22);
+      box-shadow:
+        0 22px 44px rgba(15, 12, 54, 0.72),
+        inset 0 8px 14px rgba(250, 248, 245, 0.22),
+        inset 0 -9px 14px rgba(31, 27, 113, 0.78);
+      border-radius: 30px;
+    }
+
+    .mode-clay .bar-track {
+      background: #1F1B71;
+      border: 1px solid rgba(89, 70, 178, 0.55);
+      box-shadow:
+        inset 0 6px 12px rgba(13, 10, 46, 0.88),
+        inset 0 -4px 8px rgba(89, 70, 178, 0.4),
+        0 2px 4px rgba(250, 248, 245, 0.12);
+    }
+
+    .mode-clay .bar-fill {
+      background: linear-gradient(180deg, #ECD595 0%, #B8870B 52%, #A5730C 100%);
+      box-shadow:
+        0 6px 14px rgba(15, 12, 54, 0.65),
+        inset 0 4px 6px rgba(250, 248, 245, 0.72),
+        inset 0 -4px 6px #A5730C;
+    }
+
+    /* ===================================================================== */
+    /* ANIMACIONES DE BRILLO, STREAM INDETERMINADO Y ALETEO DEL ESCARABAJO   */
+    /* ===================================================================== */
+    @keyframes sheenSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+      25% { opacity: 0.9; }
+      75% { opacity: 0.9; }
+      100% { transform: translateX(340%) skewX(-22deg); opacity: 0; }
+    }
+
+    @keyframes indeterminateStream {
+      0% { left: -38%; width: 36%; }
+      50% { left: 32%; width: 46%; }
+      100% { left: 105%; width: 34%; }
+    }
+
+    @keyframes wingTopFlap {
+      0%, 100% { transform: rotate(-12deg) scaleY(1); }
+      50% { transform: rotate(-36deg) scaleY(0.74); }
+    }
+
+    @keyframes wingBottomFlap {
+      0%, 100% { transform: rotate(10deg) scaleY(0.95); }
+      50% { transform: rotate(28deg) scaleY(0.72); }
+    }
+
+    @keyframes moonHover {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    .sheen-beam {
+      animation: sheenSweep calc(2.2s / var(--speed-mult)) ease-in-out infinite;
+    }
+
+    .indeterminate-stream-bar {
+      animation: indeterminateStream calc(1.9s / var(--speed-mult)) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    .beetle-wing-top {
+      transform-origin: 18px 18px;
+      animation: wingTopFlap calc(0.15s / var(--speed-mult)) ease-in-out infinite;
+    }
+
+    .beetle-wing-bottom {
+      transform-origin: 17px 20px;
+      animation: wingBottomFlap calc(0.15s / var(--speed-mult)) ease-in-out infinite;
+    }
+
+    .moon-emblem-float {
+      transform-origin: center;
+      animation: moonHover calc(3.6s / var(--speed-mult)) ease-in-out infinite;
+    }
+
+    .is-paused .sheen-beam,
+    .is-paused .indeterminate-stream-bar,
+    .is-paused .beetle-wing-top,
+    .is-paused .beetle-wing-bottom,
+    .is-paused .moon-emblem-float {
+      animation-play-state: paused !important;
+    }
+
+    input[type="range"] {
+      accent-color: #ECD595;
+    }
+  </style>
+</head>
+<body id="app-body" class="mode-glass min-h-screen antialiased selection:bg-[#B8870B] selection:text-[#FAF8F5]">
+
+  <!-- Notificación Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#1F1B71]/95 border border-[#ECD595]/70 text-[#FAF8F5] shadow-2xl transform translate-y-24 opacity-0 pointer-events-none transition-all duration-300">
+    <i data-lucide="sparkles" class="w-4 h-4 text-[#ECD595] shrink-0"></i>
+    <span id="toast-msg" class="text-xs font-bold">Listo</span>
+  </div>
+
+  <!-- Encabezado con Emblema OryxSys y Paleta de 6 Colores -->
+  <header class="border-b border-[#5946B2]/50 bg-[#1F1B71]/80 backdrop-blur-xl sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#4E30A1]/80 border border-[#ECD595]/60 flex items-center justify-center shadow-lg shrink-0">
+          <!-- Emblema Escarabajo Rinoceronte + Luna Creciente -->
+          <svg viewBox="0 0 100 100" class="w-9 h-9 overflow-visible" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hdrGold" x1="15%" y1="10%" x2="85%" y2="90%">
+                <stop offset="0%" stop-color="#ECD595" />
+                <stop offset="52%" stop-color="#B8870B" />
+                <stop offset="100%" stop-color="#A5730C" />
+              </linearGradient>
+            </defs>
+            <path d="M 38 15 L 40 21 L 46 23 L 40 25 L 38 31 L 36 25 L 30 23 L 36 21 Z" fill="#ECD595" />
+            <circle cx="23" cy="36" r="1.8" fill="#ECD595" />
+            <path d="M 57 18 A 34 34 0 1 1 21 72 A 27 27 0 1 0 57 18 Z" fill="url(#hdrGold)" stroke="#ECD595" stroke-width="1.2" />
+            <g transform="translate(47, 54) rotate(-36)">
+              <path d="M -8 7 L -12 14 M 0 8 L -2 15 M 8 6 L 11 13" stroke="#ECD595" stroke-width="1.7" stroke-linecap="round" />
+              <ellipse cx="-5" cy="1" rx="11" ry="7" fill="url(#hdrGold)" stroke="#ECD595" stroke-width="1.1" />
+              <ellipse cx="6" cy="0" rx="6" ry="5.8" fill="url(#hdrGold)" stroke="#ECD595" stroke-width="1.1" />
+              <path d="M 10 -2 C 16 -3, 20 -8, 21 -14 C 23 -8, 21 0, 15 3 L 10 3 Z" fill="url(#hdrGold)" stroke="#ECD595" stroke-width="1.1" />
+              <path d="M 7 -5 C 10 -9, 13 -10, 15 -9 C 13 -7, 11 -5, 10 -3 Z" fill="#ECD595" />
+            </g>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-[#FAF8F5]">
+            Oryx<span class="text-[#ECD595]">Sys</span> • Estudio de Animación de Carga en Barra
+          </h1>
+          <p class="text-[11px] text-[#FAF8F5]/75 font-mono">
+            Diagnóstico LAN: BOSGAME (Windows) &amp; raspi01–raspi03 (Raspberry Pi 5 Linux)
+          </p>
+        </div>
+      </div>
+
+      <!-- 6 Colores Oficiales (Clic para copiar HEX) -->
+      <div class="flex flex-wrap items-center gap-1.5 bg-[#1F1B71]/90 p-1.5 rounded-2xl border border-[#5946B2]/55">
+        <button onclick="copyHex('#1F1B71', 'Midnight Blue')" title="Midnight Blue #1F1B71" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-[#4E30A1]/60 text-[10px] font-mono">
+          <span class="w-3 h-3 rounded-sm bg-[#1F1B71] border border-[#ECD595]/60"></span>
+          <span class="hidden sm:inline">#1F1B71</span>
+        </button>
+        <button onclick="copyHex('#4E30A1', 'Daisy Bush')" title="Daisy Bush #4E30A1" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-[#4E30A1]/60 text-[10px] font-mono">
+          <span class="w-3 h-3 rounded-sm bg-[#4E30A1] border border-[#ECD595]/60"></span>
+          <span class="hidden sm:inline">#4E30A1</span>
+        </button>
+        <button onclick="copyHex('#5946B2', 'Mystic Blue')" title="Mystic Blue #5946B2" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-[#4E30A1]/60 text-[10px] font-mono">
+          <span class="w-3 h-3 rounded-sm bg-[#5946B2] border border-[#ECD595]/60"></span>
+          <span class="hidden sm:inline">#5946B2</span>
+        </button>
+        <button onclick="copyHex('#ECD595', 'Chalky')" title="Chalky #ECD595" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-[#4E30A1]/60 text-[10px] font-mono">
+          <span class="w-3 h-3 rounded-sm bg-[#ECD595]"></span>
+          <span class="hidden sm:inline">#ECD595</span>
+        </button>
+        <button onclick="copyHex('#B8870B', 'Dark Goldenrod')" title="Dark Goldenrod #B8870B" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-[#4E30A1]/60 text-[10px] font-mono">
+          <span class="w-3 h-3 rounded-sm bg-[#B8870B]"></span>
+          <span class="hidden sm:inline">#B8870B</span>
+        </button>
+        <button onclick="copyHex('#A5730C', 'Deep Buttered Rum')" title="Deep Buttered Rum #A5730C" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-[#4E30A1]/60 text-[10px] font-mono">
+          <span class="w-3 h-3 rounded-sm bg-[#A5730C]"></span>
+          <span class="hidden sm:inline">#A5730C</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cuerpo Principal -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-7">
+
+    <!-- =================================================================== -->
+    <!-- 1. ESCENARIO CENTRAL DE SPLASH / CARGA EN FORMA DE BARRA           -->
+    <!-- =================================================================== -->
+    <section id="splash-stage-root" class="studio-panel p-6 sm:p-10 relative overflow-hidden">
+      <!-- Resplandor ambiental decorativo -->
+      <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#B8870B]/15 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#5946B2]/25 blur-3xl"></div>
+
+      <div class="max-w-3xl mx-auto space-y-7 relative z-10">
+        <!-- Cabecera del Splash con Escarabajo Rinoceronte y Luna Creciente -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-[#1F1B71]/80 border border-[#ECD595]/50 flex items-center justify-center shadow-xl shrink-0 moon-emblem-float">
+              <svg viewBox="0 0 110 110" class="w-14 h-14 overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="splashGold" x1="15%" y1="10%" x2="85%" y2="90%">
+                    <stop offset="0%" stop-color="#ECD595" />
+                    <stop offset="52%" stop-color="#B8870B" />
+                    <stop offset="100%" stop-color="#A5730C" />
+                  </linearGradient>
+                  <filter id="splashGlow" x="-25%" y="-25%" width="150%" height="150%">
+                    <feGaussianBlur stdDeviation="2.5" result="blur" />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <path d="M 40 16 L 42.5 23 L 49.5 25.5 L 42.5 28 L 40 35 L 37.5 28 L 30.5 25.5 L 37.5 23 Z" fill="#ECD595" filter="url(#splashGlow)" />
+                <circle cx="24" cy="39" r="2.1" fill="#ECD595" />
+                <circle cx="20" cy="56" r="1.6" fill="#ECD595" opacity="0.8" />
+                <path d="M 62 20 A 38 38 0 1 1 22 80 A 30 30 0 1 0 62 20 Z" fill="url(#splashGold)" stroke="#ECD595" stroke-width="1.3" filter="url(#splashGlow)" />
+                <g transform="translate(51, 59) rotate(-36)" filter="url(#splashGlow)">
+                  <path d="M -9 8 L -14 16 M 0 9 L -2 17 M 9 7 L 12 15" stroke="#ECD595" stroke-width="1.8" stroke-linecap="round" />
+                  <ellipse cx="-5" cy="1" rx="12.5" ry="7.8" fill="url(#splashGold)" stroke="#ECD595" stroke-width="1.2" />
+                  <ellipse cx="7" cy="0" rx="6.8" ry="6.4" fill="url(#splashGold)" stroke="#ECD595" stroke-width="1.2" />
+                  <path d="M 11 -2 C 18 -3, 22 -9, 24 -16 C 26 -9, 23 0, 17 3.5 L 11 3.5 Z" fill="url(#splashGold)" stroke="#ECD595" stroke-width="1.2" />
+                  <path d="M 8 -6 C 11 -10, 15 -12, 17 -10 C 14 -8, 12 -5, 11 -3 Z" fill="#ECD595" />
+                </g>
+              </svg>
+            </div>
+            <div class="text-center sm:text-left">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#4E30A1]/70 border border-[#ECD595]/40 text-[10px] font-mono font-bold text-[#ECD595] uppercase tracking-wider mb-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#ECD595] animate-ping"></span>
+                <span>Arranque del Motor LAN</span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-black tracking-tight text-[#FAF8F5]">
+                Oryx<span class="text-[#ECD595]">Sys</span> Diagnostic Loader
+              </h2>
+              <p id="phase-subtitle" class="text-xs text-[#FAF8F5]/75 mt-0.5">
+                Inicializando adaptadores Windows &amp; Linux en red local aislada
+              </p>
+            </div>
+          </div>
+
+          <!-- Lectura de porcentaje o modo stream -->
+          <div class="text-center sm:text-right bg-[#1F1B71]/70 px-4 py-2.5 rounded-2xl border border-[#5946B2]/55">
+            <span id="mode-indicator-label" class="block text-[10px] font-mono uppercase tracking-wider text-[#ECD595]/80">
+              Determinado
+            </span>
+            <span id="percent-readout" class="text-2xl sm:text-3xl font-black font-mono text-[#ECD595]">
+              0%
+            </span>
+          </div>
+        </div>
+
+        <!-- BARRA DE CARGA HORIZONTAL PRINCIPAL -->
+        <div class="space-y-3 pt-1">
+          <!-- Contenedor de la barra + escarabajo y chispas en la punta -->
+          <div class="relative pt-7 pb-3">
+            <!-- Pista horizontal -->
+            <div id="loading-bar-track" class="bar-track relative h-6 sm:h-7 w-full rounded-full overflow-hidden">
+              <!-- Relleno dorado animado (modo determinado) -->
+              <div id="determinate-bar-fill" class="bar-fill h-full rounded-full relative overflow-hidden transition-[width] duration-75 ease-linear" style="width: 0%;">
+                <!-- Destello luminoso que recorre la barra -->
+                <div class="sheen-beam absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-[#FAF8F5]/70 to-transparent pointer-events-none"></div>
+              </div>
+
+              <!-- Relleno en flujo continuo (modo indeterminado) -->
+              <div id="indeterminate-bar-fill" class="bar-fill indeterminate-stream-bar hidden absolute top-0 bottom-0 rounded-full overflow-hidden">
+                <div class="sheen-beam absolute inset-y-0 w-20 bg-gradient-to-r from-transparent via-[#FAF8F5]/75 to-transparent pointer-events-none"></div>
+              </div>
+            </div>
+
+            <!-- Capa de chispas estelares flotantes sobre la barra -->
+            <div id="bar-sparks-layer" class="pointer-events-none absolute inset-x-0 top-1 bottom-0 overflow-visible"></div>
+
+            <!-- Mini Escarabajo Rinoceronte Dorado deslizándose en la punta de carga -->
+            <div id="tip-beetle-mover" class="pointer-events-none absolute top-0 -translate-x-1/2 transition-[left] duration-75 ease-linear" style="left: 0%;">
+              <div class="relative flex flex-col items-center">
+                <!-- Chispa estelar justo detrás de la punta -->
+                <svg viewBox="0 0 24 24" class="w-4 h-4 text-[#ECD595] -mb-1 drop-shadow-[0_0_6px_#ECD595]" fill="currentColor">
+                  <path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z" />
+                </svg>
+                <!-- Mini escarabajo rinoceronte con alas translúcidas -->
+                <svg viewBox="0 0 56 36" class="w-12 h-8 overflow-visible drop-shadow-[0_0_10px_rgba(236,213,149,0.75)]" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="tipGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ECD595" />
+                      <stop offset="55%" stop-color="#B8870B" />
+                      <stop offset="100%" stop-color="#A5730C" />
+                    </linearGradient>
+                    <linearGradient id="tipWing" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#ECD595" stop-opacity="0.85" />
+                      <stop offset="100%" stop-color="#5946B2" stop-opacity="0.35" />
+                    </linearGradient>
+                  </defs>
+                  <!-- Ala superior aleteando -->
+                  <g class="beetle-wing-top">
+                    <path d="M 18 18 C 8 3, -6 5, -5 15 C -4 21, 9 20, 19 18 Z" fill="url(#tipWing)" stroke="#ECD595" stroke-width="1.1" />
+                  </g>
+                  <!-- Ala inferior aleteando -->
+                  <g class="beetle-wing-bottom">
+                    <path d="M 17 20 C 7 8, -4 11, -3 19 C -2 24, 9 23, 18 20 Z" fill="url(#tipWing)" stroke="#ECD595" stroke-width="1" />
+                  </g>
+                  <!-- Patas -->
+                  <path d="M 14 23 L 10 29 M 22 24 L 20 30 M 30 23 L 33 29" stroke="#ECD595" stroke-width="1.6" stroke-linecap="round" />
+                  <!-- Cuerpo / Élitro -->
+                  <ellipse cx="18" cy="20" rx="11" ry="6.2" fill="url(#tipGold)" stroke="#ECD595" stroke-width="1.1" />
+                  <!-- Protórax -->
+                  <ellipse cx="29" cy="19.5" rx="6.2" ry="5.5" fill="url(#tipGold)" stroke="#ECD595" stroke-width="1.1" />
+                  <!-- Cuerno rinoceronte -->
+                  <path d="M 34 18 C 41 17, 46 12, 48 6 C 49 12, 46 20, 39 22 L 34 22 Z" fill="url(#tipGold)" stroke="#ECD595" stroke-width="1.1" />
+                  <circle cx="37" cy="19.5" r="1.4" fill="#1F1B71" stroke="#ECD595" stroke-width="0.7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estado de Fase de Diagnóstico en Vivo y Marcadores de Etapa -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#FAF8F5]">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#ECD595] shadow-[0_0_10px_#ECD595] shrink-0"></span>
+              <span id="live-phase-text">Verificando red LAN...</span>
+            </div>
+            <div id="phase-step-counter" class="text-[11px] font-mono text-[#ECD595]">
+              Fase 1 / 6 • 0.0s
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. CONTROLES INTERACTIVOS Y EXPORTACIÓN DE SNIPPET AUTOCONTENIDO     -->
+    <!-- =================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Columna Izquierda: Estilo Visual, Modo y Scrubber (7 cols) -->
+      <div class="lg:col-span-7 studio-panel p-6 space-y-6">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#ECD595] flex items-center gap-2">
+            <i data-lucide="sliders" class="w-4 h-4"></i>
+            <span>Controles de Animación y Estilo</span>
+          </h3>
+          <span id="active-style-badge" class="px-3 py-1 rounded-full bg-[#1F1B71]/80 border border-[#5946B2] text-[11px] font-mono font-bold text-[#ECD595]">
+            Luminous Glassmorphism
+          </span>
+        </div>
+
+        <!-- Selector de Estilo: Luminous Glassmorphism vs Claymorphism -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btn-style-glass" onclick="setVisualStyle('glass')" class="p-3.5 rounded-2xl bg-[#4E30A1] border-2 border-[#ECD595] text-left transition-all shadow-lg">
+            <div class="text-xs font-extrabold text-[#ECD595]">Luminous Glassmorphism</div>
+            <div class="text-[11px] text-[#FAF8F5]/80 mt-0.5">Cristal translúcido, borde luminoso y resplandor dorado</div>
+          </button>
+          <button id="btn-style-clay" onclick="setVisualStyle('clay')" class="p-3.5 rounded-2xl bg-[#1F1B71]/70 border border-[#5946B2]/60 hover:border-[#ECD595]/60 text-left transition-all">
+            <div class="text-xs font-extrabold text-[#FAF8F5]">Claymorphism 3D</div>
+            <div class="text-[11px] text-[#FAF8F5]/75 mt-0.5">Arcilla mullida, doble sombra interna y relieve táctil</div>
+          </button>
+        </div>
+
+        <!-- Selector de Modo: Determinado (0-100%) vs Indeterminado (Stream) -->
+        <div class="space-y-3 pt-1 border-t border-[#5946B2]/40">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#FAF8F5]">Modo de Progreso</span>
+            <div class="flex items-center gap-1.5 bg-[#1F1B71]/80 p-1 rounded-xl border border-[#5946B2]/55 text-xs">
+              <button id="btn-mode-determinate" onclick="setProgressMode('determinate')" class="px-3 py-1.5 rounded-lg bg-[#B8870B] text-[#1F1B71] font-extrabold transition-all">
+                Determinate (0–100% Loop)
+              </button>
+              <button id="btn-mode-indeterminate" onclick="setProgressMode('indeterminate')" class="px-3 py-1.5 rounded-lg text-[#FAF8F5]/80 hover:text-[#ECD595] font-bold transition-all">
+                Indeterminate Stream
+              </button>
+            </div>
+          </div>
+
+          <!-- Scrubber manual de 0% a 100% (activo en modo Determinate) -->
+          <div id="scrub-control-box" class="p-3.5 rounded-2xl bg-[#1F1B71]/65 border border-[#5946B2]/45 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-[#FAF8F5]/85 flex items-center gap-1.5">
+                <i data-lucide="move-horizontal" class="w-3.5 h-3.5 text-[#ECD595]"></i>
+                <span>Inspección / Scrub Manual de Progreso</span>
+              </span>
+              <span id="scrub-value-label" class="font-mono font-bold text-[#ECD595]">0%</span>
+            </div>
+            <input id="progress-scrubber" type="range" min="0" max="100" step="1" value="0" oninput="scrubProgress(this.value)" class="w-full cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Velocidad y Controles de Reproducción -->
+        <div class="space-y-4 pt-1 border-t border-[#5946B2]/40">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-[#FAF8F5] flex items-center gap-1.5">
+                <i data-lucide="gauge" class="w-3.5 h-3.5 text-[#ECD595]"></i>
+                <span>Velocidad de Animación</span>
+              </span>
+              <span id="speed-label" class="font-mono font-bold text-[#ECD595]">1.0×</span>
+            </div>
+            <input id="speed-slider" type="range" min="0.4" max="2.5" step="0.1" value="1.0" oninput="updateSpeed(this.value)" class="w-full cursor-pointer" />
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <button id="btn-play-pause" onclick="togglePlayPause()" class="py-2.5 px-3 rounded-xl bg-[#4E30A1]/85 hover:bg-[#5946B2] border border-[#ECD595]/50 text-xs font-extrabold text-[#FAF8F5] flex items-center justify-center gap-2 transition-all">
+              <i id="icon-play-pause" data-lucide="pause" class="w-4 h-4 text-[#ECD595]"></i>
+              <span id="label-play-pause">Pausar</span>
+            </button>
+
+            <button onclick="replayAnimation()" class="py-2.5 px-3 rounded-xl bg-[#1F1B71]/85 hover:bg-[#4E30A1]/70 border border-[#5946B2] text-xs font-extrabold text-[#ECD595] flex items-center justify-center gap-2 transition-all">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Reiniciar</span>
+            </button>
+
+            <button onclick="copyStandaloneBarCode()" class="col-span-2 sm:col-span-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#ECD595] via-[#B8870B] to-[#A5730C] text-[#1F1B71] font-black text-xs flex items-center justify-center gap-2 shadow-lg hover:brightness-105 transition-all cursor-pointer">
+              <i data-lucide="code-2" class="w-4 h-4"></i>
+              <span>Copiar Código Barra</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: Fases de Diagnóstico LAN y Código Generado (5 cols) -->
+      <div class="lg:col-span-5 studio-panel p-6 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-[#ECD595] flex items-center gap-2">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+              <span>Fases del Diagnóstico LAN</span>
+            </h3>
+            <span class="text-[10px] font-mono text-[#FAF8F5]/70">6 etapas</span>
+          </div>
+
+          <ul id="phases-checklist" class="space-y-2 text-xs">
+            <!-- Inyectado por JS -->
+          </ul>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#1F1B71]/80 border border-[#5946B2]/50 text-[11px] text-[#FAF8F5]/80 leading-relaxed">
+          <strong class="text-[#ECD595] block mb-0.5">Integración Lista para App:</strong>
+          El botón <em>Copiar Código Barra</em> genera un bloque HTML + CSS + SVG + JS autocontenido con tu estilo activo, modo (determinado o stream) y velocidad configurada.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // FASES DE DIAGNÓSTICO DEL SISTEMA OPERATIVO Y NODOS LAN
+    // =========================================================================
+    const DIAGNOSTIC_PHASES = [
+      { at: 0,  text: 'Verificando red LAN...', sub: 'Comprobando interfaces IPv4/IPv6 y latencia en segmento local' },
+      { at: 18, text: 'Autenticando BOSGAME (Windows)...', sub: 'Validando sesión administrativa y adaptador Windows' },
+      { at: 38, text: 'Consultando nodos raspi01–raspi03...', sub: 'Obteniendo telemetría de CPU, RAM y discos en Raspberry Pi 5' },
+      { at: 58, text: 'Auditando puertos y servicios...', sub: 'Inspeccionando sockets TCP en escucha y unidades systemd/servicios' },
+      { at: 78, text: 'Validando integridad SHA-256...', sub: 'Comparando sumas de comprobación en archivos y respaldos' },
+      { at: 92, text: 'Preparando evidencias de sesión...', sub: 'Estructurando carpeta del estudiante y registros auditables' }
+    ];
+
+    const state = {
+      style: 'glass',          // 'glass' | 'clay'
+      mode: 'determinate',     // 'determinate' | 'indeterminate'
+      progress: 0,             // 0..100
+      speed: 1.0,              // 0.4..2.5
+      paused: false,
+      lastTs: null,
+      sparkAccum: 0,
+      sparks: []
+    };
+
+    // =========================================================================
+    // ESTILO VISUAL Y MODO DE CARGA
+    // =========================================================================
+    function setVisualStyle(newStyle) {
+      state.style = newStyle;
+      const body = document.getElementById('app-body');
+      const btnGlass = document.getElementById('btn-style-glass');
+      const btnClay = document.getElementById('btn-style-clay');
+      const badge = document.getElementById('active-style-badge');
+
+      if (newStyle === 'glass') {
+        body.classList.remove('mode-clay');
+        body.classList.add('mode-glass');
+        btnGlass.className = 'p-3.5 rounded-2xl bg-[#4E30A1] border-2 border-[#ECD595] text-left transition-all shadow-lg';
+        btnClay.className = 'p-3.5 rounded-2xl bg-[#1F1B71]/70 border border-[#5946B2]/60 hover:border-[#ECD595]/60 text-left transition-all';
+        badge.textContent = 'Luminous Glassmorphism';
+      } else {
+        body.classList.remove('mode-glass');
+        body.classList.add('mode-clay');
+        btnClay.className = 'p-3.5 rounded-2xl bg-[#4E30A1] border-2 border-[#ECD595] text-left transition-all shadow-lg';
+        btnGlass.className = 'p-3.5 rounded-2xl bg-[#1F1B71]/70 border border-[#5946B2]/60 hover:border-[#ECD595]/60 text-left transition-all';
+        badge.textContent = 'Claymorphism 3D';
+      }
+      showToast(`Estilo activo: ${badge.textContent}`);
+    }
+
+    function setProgressMode(newMode) {
+      state.mode = newMode;
+      const btnDet = document.getElementById('btn-mode-determinate');
+      const btnInd = document.getElementById('btn-mode-indeterminate');
+      const detFill = document.getElementById('determinate-bar-fill');
+      const indFill = document.getElementById('indeterminate-bar-fill');
+      const tipMover = document.getElementById('tip-beetle-mover');
+      const scrubBox = document.getElementById('scrub-control-box');
+      const modeLabel = document.getElementById('mode-indicator-label');
+      const readout = document.getElementById('percent-readout');
+
+      if (newMode === 'determinate') {
+        btnDet.className = 'px-3 py-1.5 rounded-lg bg-[#B8870B] text-[#1F1B71] font-extrabold transition-all';
+        btnInd.className = 'px-3 py-1.5 rounded-lg text-[#FAF8F5]/80 hover:text-[#ECD595] font-bold transition-all';
+        detFill.classList.remove('hidden');
+        indFill.classList.add('hidden');
+        tipMover.classList.remove('hidden');
+        scrubBox.classList.remove('opacity-50', 'pointer-events-none');
+        modeLabel.textContent = 'Determinado';
+        applyDeterminateVisuals(state.progress);
+      } else {
+        btnInd.className = 'px-3 py-1.5 rounded-lg bg-[#B8870B] text-[#1F1B71] font-extrabold transition-all';
+        btnDet.className = 'px-3 py-1.5 rounded-lg text-[#FAF8F5]/80 hover:text-[#ECD595] font-bold transition-all';
+        detFill.classList.add('hidden');
+        indFill.classList.remove('hidden');
+        tipMover.classList.add('hidden');
+        scrubBox.classList.add('opacity-50', 'pointer-events-none');
+        modeLabel.textContent = 'Stream Continuo';
+        readout.textContent = 'ACTIVO';
+        document.getElementById('live-phase-text').textContent = 'Consultando nodos raspi01–raspi03...';
+        document.getElementById('phase-step-counter').textContent = 'Flujo continuo • LAN';
+      }
+    }
+
+    function scrubProgress(val) {
+      state.progress = Math.max(0, Math.min(100, parseFloat(val) || 0));
+      if (state.mode !== 'determinate') setProgressMode('determinate');
+      applyDeterminateVisuals(state.progress);
+    }
+
+    function updateSpeed(val) {
+      state.speed = parseFloat(val) || 1.0;
+      document.documentElement.style.setProperty('--speed-mult', String(state.speed));
+      document.getElementById('speed-label').textContent = `${state.speed.toFixed(1)}×`;
+    }
+
+    function togglePlayPause() {
+      state.paused = !state.paused;
+      const root = document.getElementById('splash-stage-root');
+      const icon = document.getElementById('icon-play-pause');
+      const label = document.getElementById('label-play-pause');
+
+      if (state.paused) {
+        root.classList.add('is-paused');
+        icon.setAttribute('data-lucide', 'play');
+        label.textContent = 'Reanudar';
+      } else {
+        root.classList.remove('is-paused');
+        icon.setAttribute('data-lucide', 'pause');
+        label.textContent = 'Pausar';
+      }
+      lucide.createIcons();
+    }
+
+    function replayAnimation() {
+      state.progress = 0;
+      state.sparks = [];
+      state.paused = false;
+      document.getElementById('splash-stage-root').classList.remove('is-paused');
+      document.getElementById('icon-play-pause').setAttribute('data-lucide', 'pause');
+      document.getElementById('label-play-pause').textContent = 'Pausar';
+      lucide.createIcons();
+      if (state.mode === 'determinate') {
+        applyDeterminateVisuals(0);
+      }
+      showToast('Animación reiniciada');
+    }
+
+    // =========================================================================
+    // ACTUALIZACIÓN VISUAL DE BARRA DETERMINADA Y FASES
+    // =========================================================================
+    function applyDeterminateVisuals(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      const rounded = Math.round(clamped);
+
+      document.getElementById('determinate-bar-fill').style.width = `${clamped.toFixed(2)}%`;
+      document.getElementById('tip-beetle-mover').style.left = `${clamped.toFixed(2)}%`;
+      document.getElementById('percent-readout').textContent = `${rounded}%`;
+      document.getElementById('progress-scrubber').value = rounded;
+      document.getElementById('scrub-value-label').textContent = `${rounded}%`;
+
+      // Determinar fase activa según porcentaje
+      let activeIndex = 0;
+      for (let i = 0; i < DIAGNOSTIC_PHASES.length; i++) {
+        if (clamped >= DIAGNOSTIC_PHASES[i].at) activeIndex = i;
+      }
+
+      const phase = DIAGNOSTIC_PHASES[activeIndex];
+      document.getElementById('live-phase-text').textContent = phase.text;
+      document.getElementById('phase-subtitle').textContent = phase.sub;
+
+      const elapsedSec = ((clamped / 100) * 6.5 / state.speed).toFixed(1);
+      document.getElementById('phase-step-counter').textContent =
+        `Fase ${activeIndex + 1} / ${DIAGNOSTIC_PHASES.length} • ${elapsedSec}s`;
+
+      renderPhasesChecklist(activeIndex, clamped);
+    }
+
+    function renderPhasesChecklist(activeIndex, pct) {
+      const list = document.getElementById('phases-checklist');
+      list.innerHTML = DIAGNOSTIC_PHASES.map((p, idx) => {
+        const done = idx < activeIndex || pct >= 99.5;
+        const current = idx === activeIndex && pct < 99.5;
+        const rowClass = current
+          ? 'bg-[#4E30A1]/75 border-[#ECD595]/70 text-[#FAF8F5]'
+          : done
+          ? 'bg-[#1F1B71]/75 border-[#B8870B]/45 text-[#ECD595]'
+          : 'bg-[#1F1B71]/40 border-[#5946B2]/30 text-[#FAF8F5]/55';
+
+        const iconName = done ? 'check-circle-2' : current ? 'loader-2' : 'circle';
+        const spinCls = current ? 'animate-spin text-[#ECD595]' : done ? 'text-[#ECD595]' : 'text-[#5946B2]';
+
+        return `
+          <li class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition-all ${rowClass}">
+            <span class="flex items-center gap-2 font-semibold truncate">
+              <i data-lucide="${iconName}" class="w-3.5 h-3.5 shrink-0 ${spinCls}"></i>
+              <span class="truncate">${p.text}</span>
+            </span>
+            <span class="font-mono text-[10px] shrink-0">${p.at}%</span>
+          </li>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // BUCLE DE ANIMACIÓN (PROGRESO + CHISPAS ESTELARES EN LA PUNTA)
+    // =========================================================================
+    function animationLoop(ts) {
+      if (!state.lastTs) state.lastTs = ts;
+      const dt = Math.min((ts - state.lastTs) / 1000, 0.05);
+      state.lastTs = ts;
+
+      if (!state.paused) {
+        if (state.mode === 'determinate') {
+          // Ciclo completo de 0% a 100% en ~6.5 segundos a 1.0x
+          const ratePctPerSec = (100 / 6.5) * state.speed;
+          state.progress += ratePctPerSec * dt;
+          if (state.progress > 100) {
+            state.progress = 0;
+          }
+          applyDeterminateVisuals(state.progress);
+        }
+
+        // Generar chispas estelares detrás del escarabajo o a lo largo de la barra
+        state.sparkAccum += dt * state.speed;
+        if (state.sparkAccum >= 0.085) {
+          state.sparkAccum = 0;
+          const basePct = state.mode === 'determinate'
+            ? Math.max(2, state.progress - 2.5)
+            : 15 + Math.random() * 75;
+
+          state.sparks.push({
+            pct: basePct,
+            yOffset: 24 + (Math.random() - 0.5) * 20,
+            vxPct: -(8 + Math.random() * 14),
+            vy: -(6 + Math.random() * 12),
+            life: 1.0,
+            size: 6 + Math.random() * 6,
+            color: Math.random() > 0.35 ? '#ECD595' : '#B8870B'
+          });
+        }
+      }
+
+      // Actualizar chispas
+      const sparksLayer = document.getElementById('bar-sparks-layer');
+      if (sparksLayer) {
+        let html = '';
+        for (let i = state.sparks.length - 1; i >= 0; i--) {
+          const sp = state.sparks[i];
+          if (!state.paused) {
+            sp.pct += sp.vxPct * dt;
+            sp.yOffset += sp.vy * dt;
+            sp.life -= 1.65 * state.speed * dt;
+          }
+          if (sp.life <= 0 || sp.pct < 0) {
+            state.sparks.splice(i, 1);
+            continue;
+          }
+          const s = (sp.size * sp.life).toFixed(1);
+          html += `<span style="left:${sp.pct.toFixed(2)}%;top:${sp.yOffset.toFixed(1)}px;width:${s}px;height:${s}px;opacity:${sp.life.toFixed(2)};color:${sp.color};" class="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z"/></svg></span>`;
+        }
+        sparksLayer.innerHTML = html;
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    // =========================================================================
+    // COPIAR CÓDIGO AUTOCONTENIDO HTML / CSS / SVG / JS DE LA BARRA
+    // =========================================================================
+    function copyStandaloneBarCode() {
+      const isClay = state.style === 'clay';
+      const isIndet = state.mode === 'indeterminate';
+      const spd = state.speed.toFixed(1);
+
+      const trackCss = isClay
+        ? `background:#1F1B71;border:1px solid rgba(89,70,178,0.55);box-shadow:inset 0 6px 12px rgba(13,10,46,0.88),inset 0 -4px 8px rgba(89,70,178,0.4);`
+        : `background:rgba(31,27,113,0.78);border:1px solid rgba(236,213,149,0.35);box-shadow:inset 0 2px 10px rgba(15,12,54,0.85),0 0 20px rgba(89,70,178,0.35);`;
+
+      const fillCss = isClay
+        ? `background:linear-gradient(180deg,#ECD595 0%,#B8870B 52%,#A5730C 100%);box-shadow:0 6px 14px rgba(15,12,54,0.65),inset 0 4px 6px rgba(250,248,245,0.72),inset 0 -4px 6px #A5730C;`
+        : `background:linear-gradient(90deg,#A5730C 0%,#B8870B 48%,#ECD595 100%);box-shadow:0 0 20px rgba(236,213,149,0.55),inset 0 1px 0 rgba(250,248,245,0.75);`;
+
+      const snippet = `<!-- OryxSys Loading Bar (${state.style}, ${state.mode}, ${spd}x) -->
+<div id="oryx-bar-loader" style="max-width:640px;width:100%;padding:24px;border-radius:24px;background:rgba(31,27,113,0.85);border:1px solid #5946B2;color:#FAF8F5;font-family:Inter,system-ui,sans-serif;">
+  <style>
+    @keyframes oryxSheen { 0%{transform:translateX(-140%) skewX(-22deg);opacity:0} 50%{opacity:.9} 100%{transform:translateX(340%) skewX(-22deg);opacity:0} }
+    @keyframes oryxStream { 0%{left:-38%;width:36%} 50%{left:32%;width:46%} 100%{left:105%;width:34%} }
+    @keyframes oryxWing { 0%,100%{transform:rotate(-12deg)} 50%{transform:rotate(-34deg)} }
+    .oryx-track { position:relative;height:26px;border-radius:9999px;overflow:hidden;${trackCss} }
+    .oryx-fill { height:100%;border-radius:9999px;position:relative;overflow:hidden;${fillCss} }
+    .oryx-sheen { position:absolute;inset:0 auto 0 0;width:88px;background:linear-gradient(90deg,transparent,rgba(250,248,245,0.7),transparent);animation:oryxSheen ${(2.2 / state.speed).toFixed(2)}s ease-in-out infinite; }
+    .oryx-stream { position:absolute;top:0;bottom:0;border-radius:9999px;animation:oryxStream ${(1.9 / state.speed).toFixed(2)}s ease-in-out infinite; }
+    .oryx-wing { transform-origin:18px 18px;animation:oryxWing ${(0.15 / state.speed).toFixed(3)}s ease-in-out infinite; }
+  </style>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;font-weight:700;">
+    <span id="oryx-phase">Verificando red LAN...</span>
+    <span id="oryx-pct" style="color:#ECD595;font-family:monospace;">${isIndet ? 'STREAM' : '0%'}</span>
+  </div>
+  <div style="position:relative;padding-top:26px;">
+    <div id="oryx-mover" style="${isIndet ? 'display:none;' : 'left:0%;'}position:absolute;top:0;transform:translateX(-50%);pointer-events:none;">
+      <svg viewBox="0 0 56 36" width="44" height="28" style="overflow:visible;">
+        <g class="oryx-wing"><path d="M18 18 C8 3,-6 5,-5 15 C-4 21,9 20,19 18 Z" fill="#ECD595" fill-opacity="0.65" stroke="#ECD595" stroke-width="1"/></g>
+        <path d="M14 23 L10 29 M22 24 L20 30 M30 23 L33 29" stroke="#ECD595" stroke-width="1.6" stroke-linecap="round"/>
+        <ellipse cx="18" cy="20" rx="11" ry="6" fill="#B8870B" stroke="#ECD595" stroke-width="1.1"/>
+        <ellipse cx="29" cy="19.5" rx="6" ry="5.4" fill="#ECD595"/>
+        <path d="M34 18 C41 17,46 12,48 6 C49 12,46 20,39 22 L34 22 Z" fill="#B8870B" stroke="#ECD595" stroke-width="1.1"/>
+      </svg>
+    </div>
+    <div class="oryx-track">
+      ${isIndet
+        ? `<div class="oryx-fill oryx-stream"><div class="oryx-sheen"></div></div>`
+        : `<div id="oryx-fill" class="oryx-fill" style="width:0%;"><div class="oryx-sheen"></div></div>`
+      }
+    </div>
+  </div>
+  <script>
+    (function(){
+      if (${isIndet}) return;
+      const phases = ['Verificando red LAN...','Autenticando BOSGAME (Windows)...','Consultando nodos raspi01–raspi03...','Auditando puertos y servicios...','Validando integridad SHA-256...','Preparando evidencias de sesión...'];
+      const fill = document.getElementById('oryx-fill');
+      const mover = document.getElementById('oryx-mover');
+      const pctEl = document.getElementById('oryx-pct');
+      const phaseEl = document.getElementById('oryx-phase');
+      let p = 0, last = 0;
+      function step(ts){
+        if(!last) last = ts;
+        const dt = Math.min((ts - last)/1000, 0.05); last = ts;
+        p = (p + (100/6.5)*${spd}*dt) % 100;
+        fill.style.width = p.toFixed(1) + '%';
+        mover.style.left = p.toFixed(1) + '%';
+        pctEl.textContent = Math.round(p) + '%';
+        phaseEl.textContent = phases[Math.min(phases.length - 1, Math.floor((p/100)*phases.length))];
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    })();
+  <\/script>
+</div>`;
+
+      const ta = document.createElement('textarea');
+      ta.value = snippet;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Código autocontenido de la barra copiado');
+      } catch (e) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // UTILIDADES
+    // =========================================================================
+    function copyHex(hex, name) {
+      const ta = document.createElement('textarea');
+      ta.value = hex;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copiado ${name}: ${hex}`);
+      } catch (e) {
+        showToast(`${name}: ${hex}`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 2400);
+    }
+
+    window.onload = function () {
+      applyDeterminateVisuals(0);
+      lucide.createIcons();
+      requestAnimationFrame(animationLoop);
+    };
+  </script>
+</body>
+</html>

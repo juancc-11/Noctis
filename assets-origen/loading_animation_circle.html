@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rhino Beetle Loader 64px</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0b1020;
+    }
+    .loader-stage { width: 220px; height: 220px; }
+
+    @keyframes moonBreathe {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50%      { transform: scale(1.03) rotate(-2deg); }
+    }
+    @keyframes wingFlutterTop {
+      0%, 100% { transform: rotate(-14deg) scaleY(1); }
+      50%      { transform: rotate(-36deg) scaleY(0.76); }
+    }
+    @keyframes wingFlutterBottom {
+      0%, 100% { transform: rotate(10deg) scaleY(0.95); }
+      50%      { transform: rotate(28deg) scaleY(0.72); }
+    }
+    .moon-glow-anim { transform-origin: 150px 150px; animation: moonBreathe 3.2s ease-in-out infinite; }
+    .wing-top { transform-origin: -4px -5px; animation: wingFlutterTop 0.14s ease-in-out infinite; }
+    .wing-bottom { transform-origin: -6px -2px; animation: wingFlutterBottom 0.14s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <div class="loader-stage">
+    <svg viewBox="0 0 300 300" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+      <defs>
+        <radialGradient id="celestialAura" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#5946B2" stop-opacity="0.55"/>
+          <stop offset="55%" stop-color="#4E30A1" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#1F1B71" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="luminousGoldGlass" x1="15%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stop-color="#ECD595" stop-opacity="0.98"/>
+          <stop offset="48%" stop-color="#B8870B" stop-opacity="0.88"/>
+          <stop offset="100%" stop-color="#A5730C" stop-opacity="0.95"/>
+        </linearGradient>
+        <linearGradient id="glassInnerRim" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ECD595" stop-opacity="0.95"/>
+          <stop offset="50%" stop-color="#ECD595" stop-opacity="0.15"/>
+          <stop offset="100%" stop-color="#B8870B" stop-opacity="0.7"/>
+        </linearGradient>
+        <linearGradient id="translucentWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ECD595" stop-opacity="0.78"/>
+          <stop offset="55%" stop-color="#5946B2" stop-opacity="0.38"/>
+          <stop offset="100%" stop-color="#B8870B" stop-opacity="0.62"/>
+        </linearGradient>
+        <filter id="goldGlow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="4.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <circle cx="150" cy="150" r="126" fill="url(#celestialAura)"/>
+      <circle cx="150" cy="150" r="96" fill="none" stroke="#5946B2" stroke-width="1.2" stroke-dasharray="4 7" opacity="0.45"/>
+
+      <g fill="#ECD595" opacity="0.8">
+        <path d="M 66 64 Q 68 72 76 74 Q 68 76 66 84 Q 64 76 56 74 Q 64 72 66 64 Z">
+          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="2.4s" repeatCount="indefinite"/>
+        </path>
+        <path d="M 232 214 Q 233.5 220 239.5 221.5 Q 233.5 223 232 229 Q 230.5 223 224.5 221.5 Q 230.5 220 232 214 Z">
+          <animate attributeName="opacity" values="0.9;0.3;0.9" dur="3.1s" begin="0.8s" repeatCount="indefinite"/>
+        </path>
+        <circle cx="226" cy="76" r="2" fill="#ECD595" opacity="0.65"/>
+        <circle cx="72" cy="224" r="2.2" fill="#5946B2" opacity="0.9"/>
+      </g>
+
+      <g class="moon-glow-anim">
+        <path d="M 168 86 A 66 66 0 1 0 212 204 A 52 52 0 1 1 168 86 Z" fill="url(#luminousGoldGlass)" stroke="#ECD595" stroke-width="1.8"/>
+        <path d="M 164 93 A 59 59 0 1 0 204 198 A 53 53 0 1 1 164 93 Z" fill="url(#glassInnerRim)" opacity="0.7"/>
+      </g>
+
+      <g id="star-trail-layer"></g>
+
+      <g id="flying-beetle-actor" transform="translate(150, 54)" filter="url(#goldGlow)">
+        <g class="wing-bottom">
+          <path d="M -6 -2 C -26 -24, -46 -18, -42 -2 C -38 10, -18 8, -4 2 Z" fill="url(#translucentWingGrad)" stroke="#ECD595" stroke-width="1.1"/>
+        </g>
+        <g class="wing-top">
+          <path d="M -4 -5 C -22 -34, -48 -32, -46 -14 C -44 0, -20 2, -2 -2 Z" fill="url(#translucentWingGrad)" stroke="#ECD595" stroke-width="1.3"/>
+          <path d="M -6 -6 Q -26 -22 -42 -15" fill="none" stroke="#ECD595" stroke-width="0.9" opacity="0.85"/>
+        </g>
+        <g stroke="#ECD595" stroke-width="1.6" stroke-linecap="round" fill="none">
+          <path d="M -12 7 L -18 15 L -24 18"/>
+          <path d="M -2 8 L -6 17 L -11 21"/>
+          <path d="M 9 7 L 13 15 L 18 17"/>
+        </g>
+        <path d="M -22 3 C -22 -8, -8 -12, 2 -9 L 0 8 C -10 10, -21 8, -22 3 Z" fill="url(#luminousGoldGlass)" stroke="#ECD595" stroke-width="1.4"/>
+        <path d="M -18 0 C -16 -6, -8 -8, -1 -6" fill="none" stroke="#ECD595" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+        <path d="M 1 -9 C 8 -11, 14 -8, 15 -1 L 12 7 C 6 8, 2 8, 0 8 Z" fill="url(#luminousGoldGlass)" stroke="#ECD595" stroke-width="1.4"/>
+        <path d="M 14 -4 C 21 -5, 27 -11, 29 -19 C 31 -12, 29 -2, 22 3 C 19 5, 15 5, 12 5 Z" fill="url(#luminousGoldGlass)" stroke="#ECD595" stroke-width="1.4"/>
+        <path d="M 10 -9 C 13 -14, 17 -16, 20 -15 C 17 -12, 15 -9, 14 -6 Z" fill="#ECD595"/>
+        <circle cx="17" cy="0" r="1.8" fill="#1F1B71" stroke="#ECD595" stroke-width="0.9"/>
+      </g>
+    </svg>
+  </div>
+
+  <script>
+    const state = { angle: -Math.PI/2, lastTimestamp: null, trailParticles: [], spawnAccumulator: 0, speed: 1.0 };
+    function animate(timestamp) {
+      if (!state.lastTimestamp) state.lastTimestamp = timestamp;
+      const dt = Math.min((timestamp - state.lastTimestamp)/1000, 0.05);
+      state.lastTimestamp = timestamp;
+      state.angle += 2.15 * state.speed * dt;
+      const cx=150, cy=150, rx=96, ry=92;
+      const x = cx + Math.cos(state.angle)*rx;
+      const y = cy + Math.sin(state.angle)*ry;
+      const dx = -Math.sin(state.angle)*rx;
+      const dy = Math.cos(state.angle)*ry;
+      const heading = Math.atan2(dy,dx)*180/Math.PI;
+      const bob = Math.sin(state.angle*4)*2.5;
+      const beetle = document.getElementById('flying-beetle-actor');
+      if (beetle) beetle.setAttribute('transform', `translate(${x.toFixed(2)},${(y+bob).toFixed(2)}) rotate(${heading.toFixed(2)})`);
+      state.spawnAccumulator += dt * state.speed;
+      if (state.spawnAccumulator >= 0.055) {
+        state.spawnAccumulator = 0;
+        const ta = state.angle - 0.22;
+        const jr = (Math.random()-0.5)*14;
+        state.trailParticles.push({
+          x: cx + Math.cos(ta)*(rx+jr),
+          y: cy + Math.sin(ta)*(ry+jr),
+          life: 1, decay: 1.35+Math.random()*0.5,
+          size: 4.5+Math.random()*4.5, rot: Math.random()*45,
+          isChalky: Math.random()>0.3
+        });
+      }
+      const layer = document.getElementById('star-trail-layer');
+      if (layer) {
+        let html = '';
+        for (let i=state.trailParticles.length-1; i>=0; i--) {
+          const p = state.trailParticles[i];
+          p.life -= p.decay * dt;
+          if (p.life <= 0) { state.trailParticles.splice(i,1); continue; }
+          const r = p.size * p.life, inner = r*0.26;
+          const color = p.isChalky ? '#ECD595' : '#B8870B';
+          html += `<path d="M0 ${-r.toFixed(2)} Q${inner.toFixed(2)} ${-inner.toFixed(2)} ${r.toFixed(2)} 0 Q${inner.toFixed(2)} ${inner.toFixed(2)} 0 ${r.toFixed(2)} Q${-inner.toFixed(2)} ${inner.toFixed(2)} ${-r.toFixed(2)} 0 Q${-inner.toFixed(2)} ${-inner.toFixed(2)} 0 ${-r.toFixed(2)}Z" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${p.rot.toFixed(0)})" fill="${color}" opacity="${Math.max(0,Math.min(1,p.life)).toFixed(2)}"/>`;
+        }
+        layer.innerHTML = html;
+      }
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>

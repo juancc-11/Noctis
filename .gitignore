@@ -1,0 +1,32 @@
+
+# Dependencias de Node
+node_modules/
+
+# Archivos compilados de Tauri y Rust
+src-tauri/target/
+target/
+
+# Compilaciones del frontend
+dist/
+build/
+
+# Entornos virtuales de Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Archivos de depuración
+*.pdb
+*.rlib
+
+# Instaladores generados
+*.AppImage
+*.msi
+*.exe
+*.deb
+*.rpm
+
+# Archivos temporales
+.DS_Store
+Thumbs.db

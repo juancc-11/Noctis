@@ -1,0 +1,93 @@
+/* Noctis — tokens oficiales (Guía de Diseño UI). Usar exclusivamente estas variables. */
+:root {
+  /* Paleta institucional (6 colores) */
+  --midnight-blue: #1F1B71;
+  --daisy-bush: #4E30A1;
+  --mystic-blue: #5946B2;
+  --chalky: #ECD595;
+  --dark-goldenrod: #B8870B;
+  --deep-buttered-rum: #A5730C;
+  --ivory: #FAF8F5;
+
+  /* Capas de vidrio */
+  --surface-base: rgba(31, 27, 113, 0.55);      /* Midnight Blue 48–62 % */
+  --surface-table: rgba(31, 27, 113, 0.62);     /* tablas: menos transparencia, más contraste */
+  --surface-card: rgba(78, 48, 161, 0.26);      /* Daisy Bush 22–35 % */
+  --surface-card-strong: rgba(78, 48, 161, 0.35);
+  --border-glass: rgba(89, 70, 178, 0.45);      /* Mystic Blue 1px 35–50 % */
+  --border-strong: rgba(89, 70, 178, 0.75);
+  --edge-highlight: rgba(236, 213, 149, 0.28);  /* borde superior luminoso Chalky */
+  --blur-card: blur(14px);
+  --blur-bar: blur(18px);
+
+  /* Texto */
+  --text: var(--ivory);
+  --text-muted: rgba(250, 248, 245, 0.72);
+  --text-subtle: rgba(250, 248, 245, 0.55);
+
+  /* Estados funcionales auxiliares (siempre acompañados de texto) */
+  --ok: #5FD6A4;            /* verde esmeralda: operativo / abierto / verificado */
+  --ok-bg: rgba(95, 214, 164, 0.14);
+  --warn: #F2B65A;          /* ámbar cálido: pendiente / sin respuesta / timeout */
+  --warn-bg: rgba(242, 182, 90, 0.14);
+  --err: #FF8A7A;           /* rojo coral: error / rechazado / denegado */
+  --err-bg: rgba(255, 138, 122, 0.14);
+  --info: var(--chalky);
+  --info-bg: rgba(236, 213, 149, 0.12);
+  --neutral: rgba(250, 248, 245, 0.7);
+  --neutral-bg: rgba(89, 70, 178, 0.22);
+
+  /* Degradado dorado (barras de carga, acentos) */
+  --gold-gradient: linear-gradient(90deg, var(--deep-buttered-rum), var(--dark-goldenrod) 55%, var(--chalky));
+
+  /* Espaciado y forma */
+  --gap: 18px;              /* bento grid 16–20 px */
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --topbar-h: 68px;
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 76px;
+
+  /* Cursores personalizados (SVG 32 px; punto activo en la punta de la flecha).
+     El valor final es el cursor del sistema si la imagen no se puede usar. */
+  --cursor-default: url("../assets/cursors/default.svg") 4 3, default;
+  --cursor-pointer: url("../assets/cursors/pointer.svg") 4 3, pointer;
+  --cursor-text: url("../assets/cursors/text.svg") 16 16, text;
+  --cursor-not-allowed: url("../assets/cursors/not-allowed.svg") 4 3, not-allowed;
+  --cursor-progress: url("../assets/cursors/progress.svg") 4 3, progress;
+  --cursor-help: url("../assets/cursors/help.svg") 4 3, help;
+  --cursor-crosshair: url("../assets/cursors/crosshair.svg") 16 16, crosshair;
+  --cursor-copy: url("../assets/cursors/copy.svg") 4 3, copy;
+  --cursor-wait: url("../assets/cursors/wait.svg") 16 16, wait;
+
+  /* Tipografía (fuentes del sistema: la app funciona sin internet) */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Ubuntu", "Cantarell", "Noto Sans", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Ubuntu Mono", monospace;
+
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--midnight-blue);
+  color-scheme: dark;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tema de cursor "Escarabajo": la silueta del logo; la punta del cuerno es el punto activo. */
+:root[data-cursor="escarabajo"] {
+  --cursor-default: url("../assets/cursors/beetle-default.svg") 2 2, default;
+  --cursor-pointer: url("../assets/cursors/beetle-pointer.svg") 2 2, pointer;
+}
+/* Tema "Sistema": cursores nativos de Windows o Linux (máxima familiaridad / accesibilidad). */
+:root[data-cursor="sistema"] {
+  --cursor-default: default;
+  --cursor-pointer: pointer;
+  --cursor-text: text;
+  --cursor-not-allowed: not-allowed;
+  --cursor-progress: progress;
+  --cursor-help: help;
+  --cursor-crosshair: crosshair;
+  --cursor-copy: copy;
+  --cursor-wait: wait;
+}
